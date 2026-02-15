@@ -15,7 +15,7 @@ def get_llm(
     if not base_url.startswith("http"):
         base_url = f"http://{base_url}"
     model = model or os.environ.get("OLLAMA_MODEL", "qwen3:4b")
-    kwargs = {"model": model, "base_url": f"{base_url}/api"}
+    kwargs = {"model": model, "base_url": base_url}
     if timeout is not None:
         kwargs["request_timeout"] = timeout
     return ChatOllama(**kwargs)
