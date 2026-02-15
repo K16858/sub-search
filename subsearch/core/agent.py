@@ -61,12 +61,36 @@ def _analyst(state: SubSearchState) -> dict:
     return {"gathered_facts": facts, "continue_search": cont}
 
 
-def _route_after_analyst(state: SubSearchState) -> Literal["planner", "__end__"]:
+def _reporter(state: SubSearchState) -> dict:
+    llm = get_llm()
+    target = state.get("target_info") or ""
+    facts = state.get("gathered_facts") or []
+    queries = state.get("search_history") or []
+    iteration = state.get("iteration") or 0
+    facts_text = "\n".join(f"- {f}" for f in facts[:50])
+    prompt = (
+        f"以下の事実をもとに、質問『{target}』への回答を簡潔な文章で書け。"
+        f"事実に基づくのみとし、推測は書くな。\n\n{facts_text}\n\n回答:"
+    )
+    msg = llm.invoke(prompt)
+    report = (msg.content or "").strip()
+    return {
+        "final_report": {
+            "target": target,
+            "report": report,
+            "facts": facts,
+            "search_queries": queries,
+            "iterations": iteration,
+        }
+    }
+
+
+def _route_after_analyst(state: SubSearchState) -> Literal["planner", "reporter"]:
     max_it = _max_iterations()
     if not state.get("continue_search", True):
-        return "__end__"
+        return "reporter"
     if (state.get("iteration") or 0) >= max_it:
-        return "__end__"
+        return "reporter"
     return "planner"
 
 
@@ -75,8 +99,10 @@ def build_graph():
     graph.add_node("planner", _planner)
     graph.add_node("researcher", _researcher)
     graph.add_node("analyst", _analyst)
+    graph.add_node("reporter", _reporter)
     graph.add_edge(START, "planner")
     graph.add_edge("planner", "researcher")
     graph.add_edge("researcher", "analyst")
-    graph.add_conditional_edges("analyst", _route_after_analyst, {"planner": "planner", "__end__": END})
+    graph.add_conditional_edges("analyst", _route_after_analyst, {"planner": "planner", "reporter": "reporter"})
+    graph.add_edge("reporter", END)
     return graph.compile()
