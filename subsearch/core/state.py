@@ -6,7 +6,7 @@ class SubSearchState(TypedDict, total=False):
     target_info: str
     search_history: list[str]
     gathered_facts: list[str]
-    final_report: str | None
+    final_report: dict | None
     last_search_results: list[dict]
     next_query: str
     continue_search: bool
