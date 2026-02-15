@@ -8,3 +8,6 @@ class SubSearchState(TypedDict, total=False):
     gathered_facts: list[str]
     final_report: str | None
     last_search_results: list[dict]
+    next_query: str
+    continue_search: bool
+    iteration: int
