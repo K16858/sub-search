@@ -35,12 +35,25 @@ copy .env.example .env
 
 ## 使い方
 
+### CLI
+
 ```bash
 python main.py 調べたいこと
 # 引数なしの場合は main.py 内のデフォルトテーマで実行
 ```
 
 実行中は Planner / Researcher / Analyst / Reporter の進捗が表示され、最後に **report**（質問への回答文）と **final_report**（JSON）が出力される。
+
+### 他から呼び出す
+
+```python
+from subsearch import run
+
+result = run("日本の首相は誰ですか？")
+# result は final_report の辞書（target, report, facts, search_queries, iterations）
+# 進捗を出したくない場合は run("...", verbose=False)
+print(result["report"])
+```
 
 ## 出力
 
